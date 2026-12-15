@@ -8,6 +8,7 @@ import '@/components/v43/v43.css'
 import '@/components/v43/home.css'
 
 export default function HomePage() {
+  const address = 'Jl. Haji Cepit No. 33, Jatimulya, Cilodong, Kota Depok, Jawa Barat'
   return (
     <V43Shell page="home">
       <HomeMotion>
@@ -76,6 +77,16 @@ export default function HomePage() {
         <section className="contact-strip container" data-home-reveal>
           <h2>Mulai dari kebutuhan bisnismu.</h2>
           <DialogButton className="button button-blue" type="button" dialog="consultation">Konsultasi dengan Webzoka</DialogButton></section>
+        <section className="container" aria-labelledby="support" style={{ paddingBlock: '2rem', overflowWrap: 'anywhere' }}>
+          <h2 id="support">Dukungan Webzoka</h2>
+          <address style={{ fontStyle: 'normal', lineHeight: 1.9 }}>
+            Email <a className="text-link" href="mailto:webzokacompany@gmail.com">webzokacompany@gmail.com</a><br />
+            Telepon <a className="text-link" href="tel:+6281296917963">0812 9691 7963</a>
+            <div>Alamat usaha {address}</div>
+          </address>
+          <p>Webzoka Stock membantu tim mencatat barang masuk, barang keluar, dan persediaan.</p>
+          <Link className="text-link" href="/pricing/?platform=stock">Lihat paket Stock Basic</Link>
+        </section>
       </HomeMotion>
     </V43Shell>
   )

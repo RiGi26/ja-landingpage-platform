@@ -1,35 +1,45 @@
-import PricingPageClient, { type PriceMap } from './PricingPageClient'
+import PricingPageClient from './PricingPageClient'
+import { normalizePricingCatalog, normalizeStockPricingRollout, type PricingCatalog } from './catalog'
 
-// Refresh harga dari SSOT (Core DB via superadmin) tiap 5 menit. Update harga di
-// Core DB → halaman ikut, tanpa redeploy. Fetch terjadi saat regenerasi statis
-// (stale-while-revalidate), bukan di jalur kritis request user.
-export const revalidate = 300
+// Static export: prices are verified at build time. A catalog release requires
+// an authorized rebuild and deployed-page comparison; there is no runtime ISR.
 
 const SUPERADMIN_URL = (process.env.SUPERADMIN_URL || 'https://superadmin.webzoka.com').replace(/\/+$/, '')
+const EXPECTED_VERSION = process.env.PRICING_EXPECTED_OFFER_VERSION
+const EXPECTED_STOCK_VERSION = process.env.PRICING_EXPECTED_STOCK_OFFER_VERSION
 
-type ApiPlan = { platform: string; tier: string; priceMonthly: number; priceYearly?: number }
-
-async function getPriceMap(): Promise<PriceMap | undefined> {
-  try {
-    const res = await fetch(`${SUPERADMIN_URL}/api/public/plans`, { next: { revalidate: 300 } })
-    if (!res.ok) return undefined
-    const data = (await res.json()) as { plans?: ApiPlan[] }
-    if (!data.plans?.length) return undefined
-    // Key: `${platform}:${coreTier}:${period}`. Dua entri per plan (monthly/yearly)
-    // agar toggle Bulanan/Tahunan bisa resolve harga live dari SSOT.
-    const map: PriceMap = {}
-    for (const p of data.plans) {
-      if (typeof p.priceMonthly === 'number') map[`${p.platform}:${p.tier}:monthly`] = p.priceMonthly
-      if (typeof p.priceYearly === 'number' && p.priceYearly > 0) map[`${p.platform}:${p.tier}:yearly`] = p.priceYearly
+async function getCatalog(): Promise<PricingCatalog> {
+  if (!EXPECTED_VERSION) {
+    const read = async (path: string) => {
+      try {
+        const response = await fetch(`${SUPERADMIN_URL}${path}`, { cache: 'force-cache', signal: AbortSignal.timeout(5000) })
+        return response.ok ? await response.json() : null
+      } catch { return null }
     }
-    return map
+    const [legacy, stock] = await Promise.all([read('/api/public/plans'), read('/api/public/stock-price-quotes')])
+    const catalog = normalizeStockPricingRollout(legacy, stock)
+    if (EXPECTED_STOCK_VERSION && (EXPECTED_STOCK_VERSION !== 'basic-pro-2026-10-v1'
+      || catalog.mode !== 'stock-rollout' || !catalog.offers)) {
+      throw new Error('Stock pricing publication stopped: the approved Core quotes could not be verified.')
+    }
+    return catalog
+  }
+  try {
+    const url = new URL(`${SUPERADMIN_URL}/api/public/plans`)
+    if (EXPECTED_VERSION) url.searchParams.set('offer_version', EXPECTED_VERSION)
+    const res = await fetch(url, { cache: 'force-cache' })
+    if (!res.ok) throw new Error('The Core pricing catalog is unavailable.')
+    const catalog = normalizePricingCatalog(await res.json())
+    if (EXPECTED_VERSION && (EXPECTED_VERSION !== 'basic-pro-2026-10-v1' || catalog.mode !== 'basic-pro')) {
+      throw new Error('The approved pricing catalog version is not ready for publication.')
+    }
+    return catalog
   } catch {
-    // Gagal fetch → client pakai harga fallback hardcoded.
-    return undefined
+    if (EXPECTED_VERSION) throw new Error('Pricing publication stopped: the approved Core catalog could not be verified.')
+    return { mode: 'unavailable' }
   }
 }
 
 export default async function PricingPage() {
-  const priceMap = await getPriceMap()
-  return <PricingPageClient priceMap={priceMap} />
+  return <PricingPageClient catalog={await getCatalog()} />
 }

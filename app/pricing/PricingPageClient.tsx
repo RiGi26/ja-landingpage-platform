@@ -7,6 +7,7 @@ import Link from 'next/link'
 import V43Shell from '@/components/v43/V43Shell'
 import PortalPickerModal from '@/components/PortalPickerModal'
 import { WB_URL, waLink } from '@/constants/site'
+import type { PricingCatalog, PriceMap } from './catalog'
 
 type Plan = { tier: string; price: number; priceYearly?: number; feat: string[]; popular?: boolean; desc?: string; promo?: string; cta?: string; isTrial?: boolean }
 // Tabel banding fitur per-paket. Hanya isi untuk portal yang gating tier-nya
@@ -131,7 +132,6 @@ const DEVELOPMENT_PLATFORMS = [
 // Harga otoritatif dari Core DB (lihat /api/public/plans). Key: `${platform}:${coreTier}`.
 // Tier tampilan → tier Core (enum): Starter→starter, Growth→pro, Pro→enterprise.
 // Existing Starter/Growth/Pro mapping is preserved; trial availability is confirmed by consultation.
-export type PriceMap = Record<string, number>
 
 function coreTierOf(tier: string): 'starter' | 'pro' | 'enterprise' {
   return tier === 'Pro' ? 'enterprise' : tier === 'Growth' ? 'pro' : 'starter'
@@ -147,14 +147,43 @@ const SUPERADMIN_URL = 'https://superadmin.webzoka.com'
 
 type CampaignStatus = { active: boolean; discountPct: number; tier: string; months: number }
 
-export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap }) {
+export default function PricingPageClient({ catalog }: { catalog: PricingCatalog }) {
   const [activeTab, setActiveTab] = useState('lms')
   const [catalogReady, setCatalogReady] = useState(false)
   const [unavailablePlatform, setUnavailablePlatform] = useState<string | null>(null)
   const developmentPlatform = DEVELOPMENT_PLATFORMS.find(p => p.id === unavailablePlatform)
-  const showCommercialPlans = catalogReady && unavailablePlatform === null
+  const platformAvailable = catalog.mode !== 'unavailable' && (catalog.mode !== 'stock-rollout' ||
+    (activeTab === 'stock' ? catalog.offers !== null : catalog.lmsPrices !== null))
+  const showCommercialPlans = catalogReady && unavailablePlatform === null && platformAvailable
+  const basicPro = catalog.mode === 'basic-pro' || (catalog.mode === 'stock-rollout' && activeTab === 'stock')
+  const priceMap = catalog.mode === 'legacy' ? catalog.priceMap : catalog.mode === 'stock-rollout' ? catalog.lmsPrices ?? undefined : undefined
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('monthly')
-  const currentPlatform = PLATFORMS.find(p => p.id === activeTab) || PLATFORMS[0]
+  const displayPeriod = basicPro ? 'monthly' : billingPeriod
+  const basePlatform = PLATFORMS.find(p => p.id === activeTab) || PLATFORMS[0]
+  const currentPlatform = basicPro && (catalog.mode === 'basic-pro' || catalog.mode === 'stock-rollout') ? {
+    ...basePlatform,
+    plans: (catalog.offers ?? []).filter((offer) => offer.platform === basePlatform.id).map((offer): Plan => ({
+      tier: offer.tierDisplayName, price: offer.priceMonthly, feat: offer.features,
+      popular: offer.platform !== 'stock' && offer.publicTier === 'pro', desc: offer.publicTier === 'basic' ? 'Untuk kebutuhan operasional inti.' : 'Untuk kapasitas dan pengelolaan yang lebih lengkap.',
+    })),
+    featureMatrix: {
+      cols: ['Basic', 'Pro'],
+      note: 'Harga per langganan Portal per bulan. Cakupan aktivasi dan ketentuan layanan dikonfirmasi bersama tim Webzoka.',
+      rows: (basePlatform.id === 'lms' ? [
+        { label: 'Materi, kuis, flashcard, dan administrasi siswa', tiers: [true, true] },
+        { label: 'Siswa aktif', tiers: ['100', '500'] },
+        { label: 'Lampiran materi', tiers: ['200 MiB', '1 GiB'] },
+        { label: 'Laporan, jadwal kelas, dan keuangan', tiers: [false, true] },
+        { label: 'Buku salah, ranking, dan kuis langsung', tiers: [false, true] },
+      ] : [
+        { label: 'Pesanan, katalog, invoice, dan label', tiers: [true, true] },
+        { label: 'Stok, lot, opname, dan pemantauan kedaluwarsa', tiers: [true, true] },
+        { label: 'Akun operator aktif', tiers: ['1', '3'] },
+        { label: 'Pemasok dan purchase order', tiers: [false, true] },
+        { label: 'Laporan keuangan dan arus kas', tiers: [false, true] },
+      ]) as MatrixRow[],
+    },
+  } : basePlatform
 
   // Status kampanye promo (Fase 2) — fetch client-side saat mount agar badge
   // reflek toggle owner tanpa redeploy (halaman ini static export).
@@ -407,6 +436,9 @@ export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap })
         {!catalogReady && (
           <p role="status" className="mb-8 text-center text-sm text-gray-600">Memuat pilihan Portal…</p>
         )}
+        {catalogReady && !platformAvailable && unavailablePlatform === null && (
+          <p role="status" className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-gray-700">Daftar paket belum dapat dimuat. Hubungi tim kami untuk konfirmasi harga dan ketersediaan layanan.</p>
+        )}
         {unavailablePlatform !== null && (
           <section aria-labelledby="unavailable-portal-title" role="status" className="mb-10 rounded-2xl border border-amber-200 bg-amber-50 p-5 md:p-6">
             <h2 id="unavailable-portal-title" className="text-lg font-bold text-gray-900">
@@ -439,7 +471,7 @@ export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap })
         )}
 
         {/* Toggle Bulanan / Tahunan */}
-        <div className="flex items-center justify-center mb-8">
+        {!basicPro && <div className="flex items-center justify-center mb-8">
           <div className="pricing-billing-toggle inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-sm">
             <button
               type="button"
@@ -462,7 +494,7 @@ export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap })
               Tahunan
             </button>
           </div>
-        </div>
+        </div>}
 
         {/* Pricing Cards */}
         <div
@@ -472,17 +504,14 @@ export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap })
           id={`tabpanel-${currentPlatform.id}`}
           aria-label={`Paket ${currentPlatform.name}`}
           className={`pricing-cards flex md:grid grid-cols-1 snap-x snap-mandatory overflow-x-auto md:overflow-visible scroll-px-4 gap-4 md:gap-6 lg:gap-8 -mx-4 px-4 md:mx-0 md:px-0 pt-5 md:pt-0 pb-2 md:pb-0 mb-4 md:mb-20 items-stretch [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-            currentPlatform.plans.length >= 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'
+            currentPlatform.plans.length >= 4 ? 'md:grid-cols-2 lg:grid-cols-4' : currentPlatform.plans.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'
           }`}>
           {currentPlatform.plans.map((plan) => {
-            // Tab Stock pakai harga statis (Rp) — bypass resolvePrice/priceMap Core.
-            const isStock = currentPlatform.id === 'stock'
-            // Preserve existing annual fallback: priceYearly, otherwise monthly price × 10.
-            const yearlyFallback = plan.priceYearly ?? plan.price * 10
-            const monthlyPrice = isStock ? plan.price : resolvePrice(currentPlatform.id, plan.tier, plan.price, 'monthly', priceMap)
-            const yearlyPrice = isStock ? yearlyFallback : resolvePrice(currentPlatform.id, plan.tier, yearlyFallback, 'yearly', priceMap)
+            // Both products use the validated Core snapshot. New offers have no annual price.
+            const monthlyPrice = basicPro ? plan.price : resolvePrice(currentPlatform.id, plan.tier, plan.price, 'monthly', priceMap)
+            const yearlyPrice = basicPro ? 0 : resolvePrice(currentPlatform.id, plan.tier, plan.priceYearly ?? 0, 'yearly', priceMap)
             // Kartu Trial selalu gratis (jangan kena map resolvePrice → harga live).
-            const price = plan.isTrial ? 0 : (billingPeriod === 'yearly' ? yearlyPrice : monthlyPrice)
+            const price = plan.isTrial ? 0 : (displayPeriod === 'yearly' ? yearlyPrice : monthlyPrice)
             // Unverified trial destinations use consultation until Preview verification is available.
             const isFreeCta = plan.isTrial === true && currentPlatform.trialVerified === true
             // Tier tampilan → tier Core (enum), seragam semua portal:
@@ -490,11 +519,17 @@ export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap })
             const coreTier = coreTierOf(plan.tier)
             const chatHref = `https://wa.me/6281296917963?text=${encodeURIComponent(plan.isTrial
               ? `Halo Webzoka, saya ingin konsultasi trial ${currentPlatform.name}.`
-              : `Halo Webzoka, saya ingin berlangganan ${currentPlatform.name} paket ${plan.tier} (${billingPeriod === 'yearly' ? 'tahunan' : 'bulanan'}).`)}`
-            const ctaHref = isFreeCta ? currentPlatform.registerUrl : chatHref
-            const ctaLabel = isFreeCta
+              : `Halo Webzoka, saya ingin ${catalog.mode === 'stock-rollout' && activeTab === 'stock' ? 'membahas' : 'berlangganan'} ${currentPlatform.name} paket ${plan.tier} (${displayPeriod === 'yearly' ? 'tahunan' : 'bulanan'}).`)}`
+            const stockOffer = activeTab === 'stock' &&
+              (catalog.mode === 'stock-rollout' || catalog.mode === 'basic-pro')
+              ? catalog.offers?.find(offer => offer.platform === 'stock' && offer.tierDisplayName === plan.tier)
+              : undefined
+            const ctaHref = stockOffer
+              ? 'https://hub.webzoka.com/checkout/stock?plan=' + stockOffer.id
+              : isFreeCta ? currentPlatform.registerUrl : chatHref
+            const ctaLabel = stockOffer ? 'Lanjut ke checkout ' + plan.tier : isFreeCta
               ? (plan.cta ?? 'Mulai Trial')
-              : plan.isTrial ? 'Chat untuk konsultasi trial' : 'Chat untuk berlangganan'
+              : plan.isTrial ? 'Chat untuk konsultasi trial' : catalog.mode === 'stock-rollout' && activeTab === 'stock' ? 'Konsultasikan paket' : 'Chat untuk berlangganan'
             return (
             <div
               key={plan.tier}
@@ -517,10 +552,10 @@ export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap })
                     {plan.isTrial && !isFreeCta ? 'Konsultasi trial' : price === 0 ? 'Gratis' : `Rp ${price.toLocaleString('id-ID')}`}
                   </span>
                   {price !== 0 && (
-                    <span className="text-gray-400 text-sm font-medium">/{billingPeriod === 'yearly' ? 'tahun' : 'bulan'}</span>
+                    <span className="text-gray-400 text-sm font-medium">/{displayPeriod === 'yearly' ? 'tahun' : 'bulan'}</span>
                   )}
                 </div>
-                {billingPeriod === 'yearly' && price !== 0 && (
+                {displayPeriod === 'yearly' && price !== 0 && (
                   <p className="mt-1.5 text-xs font-bold text-green-600">
                     ≈ Rp {Math.round(price / 12).toLocaleString('id-ID')}/bln
                   </p>
@@ -532,7 +567,7 @@ export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap })
                 )}
                 {/* Badge promo kampanye — hanya tier yg dikampanyekan (Pro), Bulanan,
                     saat kampanye aktif. Diskon nyata diterapkan di checkout. */}
-                {campaign?.active && billingPeriod === 'monthly' && coreTier === campaign.tier && (
+                {!basicPro && campaign?.active && billingPeriod === 'monthly' && coreTier === campaign.tier && (
                   <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-green-50 text-green-700 text-xs font-bold px-3 py-1.5 border border-green-100">
                     <Sparkles size={12} /> Hemat {campaign.discountPct}% — {campaign.months} bulan pertama
                   </div>
@@ -551,6 +586,7 @@ export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap })
               </div>
 
               <div className="mt-auto">
+                {stockOffer && <p className="pb-3 text-center text-sm text-gray-600">Pembayaran Sandbox. Tidak ada tagihan riil.</p>}
                 <Link
                   href={ctaHref}
                   className={`pricing-plan-cta w-full py-3.5 md:py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.96] text-sm ${
@@ -568,6 +604,8 @@ export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap })
             )
           })}
         </div>
+
+        {basicPro && <p className="mb-8 text-center text-sm text-gray-600">{currentPlatform.id === 'stock' ? 'Stock menyediakan trial 14 hari. ' : 'Ingin mencoba terlebih dahulu? '}<a className="inline-flex min-h-11 items-center font-semibold text-blue-600 underline" href={waLink(`Halo Webzoka, saya ingin membahas ketersediaan dan ketentuan trial ${currentPlatform.name}.`)}>Diskusikan ketersediaan trial bersama tim kami.</a></p>}
 
         {/* Dot indikator + hint geser — mobile only */}
         <div className="pricing-carousel-controls md:hidden flex flex-col items-center gap-2 mb-10 -mt-1">
@@ -601,7 +639,7 @@ export default function PricingPageClient({ priceMap }: { priceMap?: PriceMap })
           {activeTab === 'stock' && (
             <p className="inline-flex items-start justify-center gap-2 text-sm text-gray-500">
               <Package size={15} className="mt-0.5 shrink-0 text-gray-500" />
-              <span><span className="font-semibold text-gray-700">Fitur Stock mengikuti paket yang dipilih.</span> Bandingkan cakupan pesanan, stok, dan produksi pada tabel sebelum membahas langganan.</span>
+              <span><span className="font-semibold text-gray-700">Fitur Stock mengikuti paket yang dipilih.</span> Bandingkan cakupan pesanan, stok, pembelian, dan keuangan sebelum membahas langganan.</span>
             </p>
           )}
           <p className="inline-flex items-start justify-center gap-2 text-sm text-gray-500">

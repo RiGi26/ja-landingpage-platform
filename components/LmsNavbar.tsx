@@ -44,9 +44,9 @@ export default function LmsNavbar() {
             <Image
               src="/images/logo-wide-clean.png"
               alt="Webzoka — Part of Japan Arena Corp"
-              width={170}
-              height={56}
-              className="h-10 md:h-11 w-auto object-contain transition-transform group-hover:scale-105"
+              width={207}
+              height={45}
+              className="h-9 md:h-10 w-auto object-contain transition-transform group-hover:scale-105"
               priority
             />
           </Link>

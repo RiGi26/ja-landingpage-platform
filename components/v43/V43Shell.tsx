@@ -243,7 +243,7 @@ export default function V43Shell({ page, children, externalOverlayOpen = false }
     <div className="v43 v43-shell" data-page={page}>
       <a ref={skipRef} className="skip-link" href="#main-content">Langsung ke isi halaman</a>
       <header ref={headerRef} className="site-header"><div className="header-inner">
-        <Link className="brand" href="/" aria-label="Webzoka, beranda"><Image src="/images/logo-wide-clean.png" alt="Webzoka" width={462} height={151} unoptimized /></Link>
+        <Link className="brand" href="/" aria-label="Webzoka, beranda"><Image src="/images/logo-wide-clean.png" alt="Webzoka" width={1036} height={225} unoptimized /></Link>
         <nav className="desktop-nav" aria-label="Navigasi utama">
           <Link className="nav-pill" data-nav="work" href="/karya/" aria-current={page === 'work' ? 'page' : undefined}>Karya</Link>
           <div ref={serviceNavRef} className={`services-nav${submenuOpen ? ' is-open' : ''}`} data-open={submenuOpen} onPointerEnter={(event) => { if (event.pointerType !== 'touch') setSubmenu(true) }} onPointerLeave={() => {
@@ -273,7 +273,7 @@ export default function V43Shell({ page, children, externalOverlayOpen = false }
         </div>
       </div></header>
       <div ref={surfaceRef} className="page-surface">{children}<footer className="site-footer"><div className="container">
-        <div className="footer-top"><div><Link className="brand" href="/" aria-label="Webzoka, beranda"><Image src="/images/logo-wide-clean.png" alt="Webzoka" width={462} height={151} loading="lazy" unoptimized /></Link><p>Website dan sistem kerja untuk bisnis Indonesia.</p></div>
+        <div className="footer-top"><div><Link className="brand" href="/" aria-label="Webzoka, beranda"><Image src="/images/logo-wide-clean.png" alt="Webzoka" width={1036} height={225} loading="lazy" unoptimized /></Link><p>Website dan sistem kerja untuk bisnis Indonesia.</p></div>
           <nav className="footer-links" aria-label="Navigasi footer"><Link href="/">Beranda</Link><Link href="/layanan/">Layanan</Link><Link href="/karya/">Karya</Link><DialogButton dialog="about">Tentang</DialogButton><Link href="/seluruh-layanan/" onClick={trackStoreEntry}>Jasa website</Link><Link href="/pricing/">Harga</Link></nav></div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} Webzoka</span><Link href="/privacy/">Kebijakan Privasi</Link><Link href="/terms/">Syarat &amp; Ketentuan</Link><button className="preferences-reopen" type="button" onClick={(event) => document.dispatchEvent(new CustomEvent('webzoka:privacy-preferences', { detail: { opener: event.currentTarget } }))}>Pilihan cookie</button></div>
       </div></footer></div>

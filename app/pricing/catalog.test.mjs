@@ -83,7 +83,7 @@ test('Stock-only pricing rollout publishes two quoted plans and preserves legacy
   assert.ok(stock.includes('trial 14 hari'))
   assert.ok(stock.includes('Lanjut ke checkout Basic'))
   assert.ok(stock.includes('https://hub.webzoka.com/checkout/stock?plan=' + stockQuotes.plans[0].id))
-  assert.ok(!stock.includes('checkout/stock?plan=' + stockQuotes.plans[1].id))
+  assert.ok(stock.includes('checkout/stock?plan=' + stockQuotes.plans[1].id))
   assert.ok(!stock.includes('duitku.com'))
   assert.equal(render(catalog, 'lms'), render(normalizePricingCatalog({ plans: legacyPlans }), 'lms'))
 })
@@ -110,8 +110,8 @@ test('a legacy catalog outage does not invent LMS prices or hide a valid Stock q
   assert.equal((render(catalog, 'lms').match(/class="pricing-card /g) ?? []).length, 0)
 })
 
-test('Stock Pro remains informational only', () => {
+test('Pro links to Hub with an explicit sandbox notice', () => {
   const html = render(normalizeStockPricingRollout(null, stockQuotes), 'stock')
-  assert.match(html, /Pro belum tersedia/)
-  assert.ok(!html.includes('paket%20Pro'))
+  assert.match(html, /Lanjut ke checkout Pro/)
+  assert.match(html,/Pembayaran Sandbox/)
 })

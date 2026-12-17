@@ -520,14 +520,14 @@ export default function PricingPageClient({ catalog }: { catalog: PricingCatalog
             const chatHref = `https://wa.me/6281296917963?text=${encodeURIComponent(plan.isTrial
               ? `Halo Webzoka, saya ingin konsultasi trial ${currentPlatform.name}.`
               : `Halo Webzoka, saya ingin ${catalog.mode === 'stock-rollout' && activeTab === 'stock' ? 'membahas' : 'berlangganan'} ${currentPlatform.name} paket ${plan.tier} (${displayPeriod === 'yearly' ? 'tahunan' : 'bulanan'}).`)}`
-            const stockBasic = activeTab === 'stock' && plan.tier === 'Basic' &&
+            const stockOffer = activeTab === 'stock' &&
               (catalog.mode === 'stock-rollout' || catalog.mode === 'basic-pro')
-              ? catalog.offers?.find(offer => offer.platform === 'stock' && offer.publicTier === 'basic')
+              ? catalog.offers?.find(offer => offer.platform === 'stock' && offer.tierDisplayName === plan.tier)
               : undefined
-            const ctaHref = stockBasic
-              ? 'https://hub.webzoka.com/checkout/stock?plan=' + stockBasic.id
+            const ctaHref = stockOffer
+              ? 'https://hub.webzoka.com/checkout/stock?plan=' + stockOffer.id
               : isFreeCta ? currentPlatform.registerUrl : chatHref
-            const ctaLabel = stockBasic ? 'Lanjut ke checkout Basic' : isFreeCta
+            const ctaLabel = stockOffer ? 'Lanjut ke checkout ' + plan.tier : isFreeCta
               ? (plan.cta ?? 'Mulai Trial')
               : plan.isTrial ? 'Chat untuk konsultasi trial' : catalog.mode === 'stock-rollout' && activeTab === 'stock' ? 'Konsultasikan paket' : 'Chat untuk berlangganan'
             return (
@@ -586,9 +586,8 @@ export default function PricingPageClient({ catalog }: { catalog: PricingCatalog
               </div>
 
               <div className="mt-auto">
-                {activeTab === 'stock' && plan.tier === 'Pro' ? (
-                  <p className="py-4 text-center font-semibold">Pro belum tersedia</p>
-                ) : <Link
+                {stockOffer && <p className="pb-3 text-center text-sm text-gray-600">Pembayaran Sandbox. Tidak ada tagihan riil.</p>}
+                <Link
                   href={ctaHref}
                   className={`pricing-plan-cta w-full py-3.5 md:py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.96] text-sm ${
                     plan.popular
@@ -599,7 +598,7 @@ export default function PricingPageClient({ catalog }: { catalog: PricingCatalog
                   }`}
                 >
                   {ctaLabel} <ArrowRight size={16} />
-                </Link>}
+                </Link>
               </div>
             </div>
             )

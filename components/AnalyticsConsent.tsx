@@ -14,7 +14,7 @@ const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim()
 
 export default function AnalyticsConsent() {
   const pathname = usePathname()
-  const isV43 = ['/', '/layanan', '/karya', '/seluruh-layanan', '/tentang-kami', '/privacy', '/terms', '/pricing'].includes(pathname === '/' ? pathname : pathname.replace(/\/$/, ''))
+  const isV43 = ['/layanan', '/seluruh-layanan', '/tentang-kami', '/privacy', '/terms', '/pricing'].includes(pathname === '/' ? pathname : pathname.replace(/\/$/, ''))
   const consent = useSyncExternalStore(subscribeAnalyticsConsent, getAnalyticsConsent, () => null)
   const [showPreferences, setShowPreferences] = useState(false)
   const [overlayOpen, setOverlayOpen] = useState(false)
@@ -108,35 +108,43 @@ export default function AnalyticsConsent() {
           ref={panelRef}
           role="dialog"
           aria-labelledby="analytics-consent-title"
-          className="analytics-consent-panel fixed inset-x-4 bottom-4 z-[100] mx-auto max-w-2xl rounded-2xl border border-black/10 bg-white p-5 shadow-2xl md:inset-x-auto md:right-6 md:w-[min(42rem,calc(100vw-3rem))]"
+          className="analytics-consent-panel fixed inset-x-4 bottom-4 z-[100] mx-auto rounded-[16px] border border-[#E2E8F0] bg-white/95 p-4 text-[#06132E] shadow-[0_12px_36px_-8px_rgba(6,19,46,0.14),0_2px_8px_-2px_rgba(6,19,46,0.06)] backdrop-blur-md animate-fade-in md:inset-x-auto md:right-6 md:bottom-6 md:w-[360px]"
+          style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
         >
-          <h2 id="analytics-consent-title" className="text-base font-bold text-gray-900">
-            Pilihan analitik
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-gray-600">
-            Kami memakai analitik untuk memahami penggunaan halaman dan alur template agar pengalaman Webzoka dapat diperbaiki. Analitik tidak menerima isi draft, nama, nomor WhatsApp, pesan, token, atau user-ID. Pilihan ini dapat diubah kapan saja.
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="analytics-consent-title" className="text-[14px] font-semibold tracking-[-0.01em] text-[#06132E]">
+              Analitik Situs
+            </h2>
+            <a
+              className="inline-flex min-h-[44px] -my-2.5 items-center px-1 text-[12px] font-medium text-[#475569] underline decoration-[#CBD5E1] underline-offset-4 transition-colors hover:text-[#06132E] hover:decoration-[#06132E]"
+              href="/privacy/"
+            >
+              Kebijakan Privasi
+            </a>
+          </div>
+
+          <p className="mt-1.5 text-[13px] leading-[1.5] text-[#475569]">
+            Bantu kami meningkatkan Webzoka dengan analitik dasar.
           </p>
-          <p className="mt-2 text-sm text-gray-600">
-            Detailnya ada di <a className="font-semibold text-blue-700 underline" href="/privacy/">Kebijakan Privasi</a>.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" onClick={() => saveConsent('granted')} className="rounded-full bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
-              Terima analitik
-            </button>
-            <button type="button" onClick={() => saveConsent('denied')} className="rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+
+          <div className="mt-3.5 grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
+            <button
+              type="button"
+              onClick={() => saveConsent('denied')}
+              className="min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-[13px] font-semibold text-[#334155] transition-colors hover:border-[#CBD5E1] hover:bg-[#F1F5F9] hover:text-[#06132E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]/40 cursor-pointer"
+            >
               Tolak
+            </button>
+            <button
+              type="button"
+              onClick={() => saveConsent('granted')}
+              className="min-h-[44px] sm:min-h-[38px] rounded-[10px] bg-[#0052CC] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#0044AD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]/50 cursor-pointer"
+            >
+              Terima
             </button>
           </div>
         </section>
-      ) : (
-        <button
-          type="button"
-          onClick={(event) => { preferencesOpener.current = event.currentTarget; setShowPreferences(true) }}
-          className="analytics-privacy-reopen fixed bottom-4 left-4 z-[90] rounded-full border border-black/10 bg-white px-3 py-2 text-xs font-semibold text-gray-700 shadow-lg hover:bg-gray-50"
-        >
-          Pengaturan privasi
-        </button>
-      )}
+      ) : null}
       <div id="mobile-consultation-slot" className="analytics-consultation-slot" data-consent-panel-visible={visible} />
     </div>
   )

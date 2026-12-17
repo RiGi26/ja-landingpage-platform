@@ -1,0 +1,802 @@
+/* Isolated Webzoka Prototype v1.0 Stylesheet
+ * Calibrated from DESIGN.md (Webzoka v2 logo palette + antislop.ai.id motion curves)
+ */
+
+.wz-proto {
+  --wz-navy-deep: #06132E;
+  --wz-navy: #002161;
+  --wz-blue-action: #0052CC;
+  --wz-blue-action-hover: #0058F0;
+  --wz-blue-bright: #0070F8;
+  --wz-cyan-rim: #00A8F8;
+
+  --wz-canvas: #FFFFFF;
+  --wz-surface: #F4F7FB;
+  --wz-surface-hover: #EBF1F8;
+  --wz-ink: #0B1528;
+  --wz-ink-soft: #475569;
+  --wz-ink-on-dark: #FFFFFF;
+  --wz-ink-on-dark-soft: #CBD5E1;
+
+  --wz-border: #DCE4F0;
+  --wz-border-strong: #94A3B8;
+  --wz-dark-rim-edge: rgba(255, 255, 255, 0.14);
+  --wz-dark-rim-top: rgba(255, 255, 255, 0.28);
+  --wz-light-rim-edge: rgba(0, 33, 97, 0.10);
+  --wz-light-rim-top: rgba(255, 255, 255, 0.92);
+
+  --wz-radius-stage: 20px;
+  --wz-radius-card: 14px;
+  --wz-radius-control: 10px;
+  --wz-radius-pill: 9999px;
+
+  --wz-shadow-stage:
+    0 2px 4px rgba(6, 19, 46, 0.08),
+    0 22px 54px -18px rgba(0, 33, 97, 0.24);
+  --wz-shadow-float:
+    0 1px 2px rgba(6, 19, 46, 0.05),
+    0 12px 30px -12px rgba(0, 33, 97, 0.14);
+
+  --wz-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --wz-ease-snappy: cubic-bezier(0.19, 1, 0.22, 1);
+  --wz-ease-spring: cubic-bezier(0.34, 1.22, 0.64, 1);
+  --wz-ease-tab: cubic-bezier(0.22, 1, 0.36, 1);
+  --wz-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  font-family: var(--font-body), 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--wz-ink);
+  background-color: var(--wz-canvas);
+  overflow-x: clip;
+}
+
+.wz-proto h1,
+.wz-proto h2,
+.wz-proto h3,
+.wz-proto h4,
+.wz-proto h5,
+.wz-proto h6 {
+  font-family: var(--font-body), 'Plus Jakarta Sans', system-ui, sans-serif;
+  text-wrap: balance;
+}
+
+.wz-proto section[id] {
+  scroll-margin-top: 84px;
+}
+
+.wz-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Typography fluid scale (mobile-first register -> desktop scale) */
+.wz-h1 {
+  font-size: clamp(1.875rem, 5.1vw, 4.3rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+.wz-h2 {
+  font-size: clamp(1.45rem, 4vw, 3.05rem);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.wz-h3 {
+  font-size: clamp(1.0625rem, 2vw, 1.5rem);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.wz-lead {
+  font-size: clamp(0.9375rem, 1.45vw, 1.175rem);
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+}
+
+/* Double-Rim Specular Frames */
+.wz-stage-dark {
+  background: var(--wz-navy-deep);
+  border-radius: var(--wz-radius-stage);
+  box-shadow:
+    inset 0 0 0 1px var(--wz-dark-rim-edge),
+    inset 0 1px 0 var(--wz-dark-rim-top),
+    var(--wz-shadow-stage);
+}
+
+.wz-card-rim {
+  background: var(--wz-canvas);
+  border-radius: var(--wz-radius-card);
+  box-shadow:
+    inset 0 0 0 1px var(--wz-light-rim-edge),
+    inset 0 1px 0 var(--wz-light-rim-top),
+    var(--wz-shadow-float);
+}
+
+.wz-card-pro {
+  background: #06132E;
+  border-radius: var(--wz-radius-card);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(0, 88, 240, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 36px -14px rgba(6, 19, 46, 0.42);
+}
+
+/* Specular Primary Button (zero bounce on click, crisp rim highlight) */
+.wz-btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.05rem;
+  border-radius: var(--wz-radius-control);
+  background-color: var(--wz-blue-action);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(0, 33, 97, 0.25),
+    0 2px 6px rgba(0, 33, 97, 0.16);
+  transition:
+    background-color 180ms var(--wz-ease-snappy),
+    box-shadow 220ms var(--wz-ease-snappy),
+    transform 150ms var(--wz-ease-snappy);
+}
+
+.wz-btn-primary:active {
+  background-color: #0043A8;
+}
+
+.wz-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.05rem;
+  border-radius: var(--wz-radius-control);
+  background-color: var(--wz-canvas);
+  color: var(--wz-navy);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  border: 1px solid var(--wz-border-strong);
+  transition:
+    background-color 180ms var(--wz-ease-snappy),
+    border-color 180ms var(--wz-ease-snappy),
+    color 180ms var(--wz-ease-snappy);
+}
+
+.wz-btn-secondary:active {
+  background-color: var(--wz-surface-hover);
+}
+
+.wz-btn-on-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.05rem;
+  border-radius: var(--wz-radius-control);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  transition:
+    background-color 180ms var(--wz-ease-snappy),
+    border-color 180ms var(--wz-ease-snappy);
+}
+
+@media (min-width: 640px) {
+  .wz-btn-primary,
+  .wz-btn-secondary,
+  .wz-btn-on-dark {
+    min-height: 48px;
+    padding: 0 1.35rem;
+    font-size: 0.9375rem;
+    gap: 0.5rem;
+  }
+}
+
+/* Spring-Sliding Pill (Navbar & Tabs) */
+.wz-sliding-pill {
+  position: absolute;
+  pointer-events: none;
+  border-radius: var(--wz-radius-pill);
+  transition:
+    transform 320ms var(--wz-ease-spring),
+    width 320ms var(--wz-ease-spring),
+    height 320ms var(--wz-ease-spring),
+    opacity 180ms var(--wz-ease-snappy);
+}
+.wz-sliding-pill.wz-rail-card {
+  border-radius: 12px;
+  transition:
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms var(--wz-ease-snappy);
+}
+
+/* Antislop.ai.id Morphing Dropdown Shell (440ms spring morph + 300ms magic .hl pill) */
+.wz-nav-shell {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  border-radius: 14px;
+  background: rgba(11, 21, 40, 0.96);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 4px 10px rgba(4, 13, 33, 0.18),
+    0 18px 48px rgba(4, 13, 33, 0.42);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.985);
+  transform-origin: top center;
+  transition:
+    transform 240ms var(--wz-ease-out-expo),
+    opacity 200ms var(--wz-ease-snappy),
+    left 440ms var(--wz-ease-spring),
+    width 440ms var(--wz-ease-spring),
+    height 440ms var(--wz-ease-spring);
+}
+.wz-nav-shell[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+.wz-dd-hl {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  transition:
+    transform 300ms var(--wz-ease-spring),
+    height 300ms var(--wz-ease-spring),
+    opacity 160ms var(--wz-ease-snappy);
+}
+
+/* Decoupled Floating Pill Dock on Scroll (>=768px): GPU-only translate3d + opacity, zero color-inversion smear */
+@media (min-width: 768px) {
+  .wz-floating-pill {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    z-index: 40;
+    width: fit-content;
+    height: 52px;
+    padding: 0 8px 0 10px;
+    align-items: center;
+    gap: 6px;
+    background-color: rgba(6, 19, 46, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+    box-shadow:
+      0 16px 40px rgba(4, 13, 33, 0.36),
+      0 2px 8px rgba(4, 13, 33, 0.18);
+    transform: translate3d(-50%, -84px, 0);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition:
+      transform 260ms var(--wz-ease-out-expo),
+      opacity 180ms ease;
+  }
+  .wz-floating-pill[data-visible="true"] {
+    transform: translate3d(-50%, 0, 0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Layered 4-Screen Stack Crossfade + Depth Glide (560ms silky transition, zero unmount flash) */
+.wz-screen-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wz-screen-layer {
+  grid-area: 1 / 1;
+  transition:
+    opacity 560ms var(--wz-ease-out-expo),
+    transform 580ms var(--wz-ease-out-expo);
+  will-change: opacity, transform;
+}
+.wz-screen-layer[data-state="active"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  z-index: 3;
+}
+.wz-screen-layer[data-state="before"] {
+  opacity: 0;
+  transform: translate3d(0, -16px, 0) scale(0.985);
+  z-index: 1;
+  pointer-events: none;
+}
+.wz-screen-layer[data-state="after"] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0) scale(1.015);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Crisp Editorial Hero Entrance */
+@keyframes wzBlurRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wz-hero-rise {
+  animation: wzBlurRise 360ms var(--wz-ease-out-expo) both;
+}
+.wz-hero-rise-d1 {
+  animation: wzBlurRise 360ms var(--wz-ease-out-expo) 40ms both;
+}
+.wz-hero-rise-d2 {
+  animation: wzBlurRise 360ms var(--wz-ease-out-expo) 80ms both;
+}
+.wz-hero-rise-d3 {
+  animation: wzBlurRise 380ms var(--wz-ease-out-expo) 110ms both;
+}
+
+/* Specular Rim Tracking Card (pure CSS radial edge highlight following pointer --mx/--my) */
+.wz-specular-surface {
+  position: relative;
+}
+.wz-specular-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(255, 255, 255, 0.24),
+    rgba(220, 228, 240, 0.08) 45%,
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms var(--wz-ease-snappy);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wz-specular-surface:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Masked Section Heading Entrance (triggered once via IntersectionObserver) */
+.wz-reveal-block {
+  transition:
+    opacity 540ms var(--wz-ease-out-expo),
+    transform 540ms var(--wz-ease-out-expo),
+    filter 540ms var(--wz-ease-out-expo);
+}
+.wz-reveal-block[data-visible="false"] {
+  opacity: 0;
+  transform: translateY(20px);
+  filter: blur(4px);
+}
+.wz-reveal-block[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Animated Process Connector Rail (Our Services 01..04) */
+.wz-step-rail-line {
+  transform-origin: left center;
+  transition: transform 760ms var(--wz-ease-out-expo);
+}
+.wz-step-rail-line[data-visible="false"] {
+  transform: scaleX(0);
+}
+.wz-step-rail-line[data-visible="true"] {
+  transform: scaleX(1);
+}
+
+/* Light Editorial Hero Stage Backdrop (solid paper neutral, zero glow orbs) */
+.wz-hero-light-stage {
+  background-color: #F6F8FC;
+  color: var(--wz-ink);
+}
+
+/* Scroll Progress Hairline inside Sticky Header */
+.wz-scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--wz-navy) 0%, var(--wz-blue-bright) 70%, var(--wz-cyan-rim) 100%);
+  pointer-events: none;
+}
+
+/* Screenshot Instant Swap Animation (GPU transform + opacity only) */
+@keyframes wzScreenSwap {
+  from {
+    opacity: 0.35;
+    transform: scale(0.992) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.wz-screen-swap {
+  animation: wzScreenSwap 240ms var(--wz-ease-out-expo) both;
+}
+
+@keyframes wzWipeIn {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.wz-wipe-swap {
+  animation: wzWipeIn 220ms var(--wz-ease-out-expo) both;
+}
+
+/* Word-by-Word Scroll Highlight (About Webzoka) */
+.wz-word-lit {
+  display: inline;
+  transition: opacity 140ms linear;
+}
+
+/* Tablet / Split-Screen Subtle Sheet Overlap (640px - 1023px taste: crisp magazine overlap without fixed traps) */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .wz-rising-curtain {
+    position: relative;
+    z-index: 10;
+    margin-top: -20px;
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+    border-top: 1px solid var(--wz-border);
+    box-shadow: 0 -10px 30px -12px rgba(6, 19, 46, 0.08);
+  }
+}
+
+/* Full Desktop Scroll-Choreography Theater (ONLY when width >= 1024px AND height >= 680px so nothing ever clips) */
+@media (min-width: 1024px) and (min-height: 680px) {
+  /* 1. Fixed Full-Viewport Dark Hero Curtain */
+  .wz-hero-curtain-spacer {
+    height: calc(100svh - 68px);
+    position: relative;
+  }
+  .wz-hero-fixed-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100svh;
+    padding-top: 68px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transform-origin: center center;
+    transform: scale(calc(1 - var(--hero-p, 0) * 0.04)) translate3d(0, calc(var(--hero-p, 0) * -28px), 0);
+    opacity: calc(1 - var(--hero-p, 0) * 0.55);
+    will-change: transform, opacity;
+  }
+  .wz-hero-fixed-layer[data-hidden="true"] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  /* 2. Rising White Sheet sliding UP over the Light Editorial Hero */
+  .wz-rising-curtain {
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid var(--wz-border);
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+    box-shadow: 0 -14px 40px -16px rgba(6, 19, 46, 0.08);
+  }
+
+  /* 3. Scroll-Scrubbed Expand Track for Featured Product (Symmetric Top/Bottom Centering) */
+  .wz-expand-track {
+    min-height: 145vh;
+    position: relative;
+  }
+  .wz-expand-sticky {
+    position: sticky;
+    top: 68px;
+    min-height: calc(100svh - 68px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+  .wz-scroll-stage {
+    transform-origin: center center;
+    transform: scale(calc(0.92 + var(--stage-p, 0) * 0.08)) translate3d(0, calc((1 - var(--stage-p, 0)) * 16px), 0);
+    will-change: transform;
+  }
+
+  /* 4. Scroll-Driven Stock Features Track (310vh = ~500px dwell per module + entry/exit buffer) */
+  .wz-features-scroll-track {
+    min-height: 310vh;
+    position: relative;
+  }
+  .wz-features-sticky {
+    position: sticky;
+    top: 68px;
+    min-height: calc(100svh - 68px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  /* 5. CSS-Grid 3D Perspective CardSwap Track (235vh with comfortable dwell on both cards) */
+  .wz-work-swap-track {
+    min-height: 235vh;
+    position: relative;
+  }
+  .wz-work-swap-sticky {
+    position: sticky;
+    top: 68px;
+    min-height: calc(100svh - 68px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+  .wz-cardswap-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    perspective: 1200px;
+  }
+  .wz-cardswap-item {
+    grid-area: 1 / 1;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+  .wz-cardswap-item[data-slot="0"] {
+    z-index: 20;
+    transform:
+      translate3d(0, calc(var(--swap-p, 0) * 88px), calc(var(--swap-p, 0) * 26px))
+      rotateX(calc(var(--swap-p, 0) * -4.5deg))
+      scale(calc(1 - var(--swap-p, 0) * 0.04));
+    opacity: calc(1 - var(--swap-p, 0) * 1.15);
+    pointer-events: auto;
+  }
+  .wz-cardswap-item[data-slot="0"][data-inactive="true"] {
+    pointer-events: none;
+  }
+  .wz-cardswap-item[data-slot="1"] {
+    z-index: 15;
+    transform:
+      translate3d(0, calc((1 - var(--swap-p, 0)) * -24px), calc((1 - var(--swap-p, 0)) * -64px))
+      rotateX(calc((1 - var(--swap-p, 0)) * 2.5deg))
+      scale(calc(0.945 + var(--swap-p, 0) * 0.055));
+    opacity: calc(0.68 + var(--swap-p, 0) * 0.32);
+    pointer-events: none;
+  }
+  .wz-cardswap-item[data-slot="1"][data-active="true"] {
+    z-index: 25;
+    pointer-events: auto;
+  }
+
+  /* 6. Closing Cobalt Curtain Unfurl */
+  .wz-cta-curtain {
+    transform-origin: center bottom;
+    border-radius: 28px;
+    transform: scale(calc(0.94 + var(--cta-p, 1) * 0.06));
+    will-change: transform;
+  }
+}
+
+/* Tab Crossfade */
+@keyframes wzTabSwap {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.wz-tab-panel-anim {
+  animation: wzTabSwap 250ms var(--wz-ease-tab) both;
+}
+
+/* Zero-Jump Grid Accordion (Our Services) */
+.wz-accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms var(--wz-ease-sheet),
+    opacity 220ms var(--wz-ease-snappy);
+}
+.wz-accordion-body[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.wz-accordion-inner {
+  overflow: hidden;
+}
+
+/* Hotspot Ring (Static double-ring, tactile state on active/hover — R-39 compliant) */
+.wz-hotspot-dot {
+  box-shadow: 0 0 0 4px rgba(0, 168, 248, 0.28);
+  transition: transform 180ms var(--wz-ease-snappy), box-shadow 180ms var(--wz-ease-snappy), background-color 180ms var(--wz-ease-snappy);
+}
+.wz-hotspot-dot[data-active="true"] {
+  box-shadow: 0 0 0 6px rgba(0, 168, 248, 0.45);
+  transform: scale(1.12);
+}
+
+/* Mobile Menu Sheet Transition */
+@keyframes wzNavSheet {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.wz-nav-sheet {
+  animation: wzNavSheet 200ms var(--wz-ease-sheet) both;
+}
+
+/* Fine-Pointer Desktop Hover States ONLY */
+@media (hover: hover) and (pointer: fine) {
+  .wz-btn-primary:hover {
+    background-color: var(--wz-blue-action-hover);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      inset 0 0 0 1px rgba(0, 168, 248, 0.55),
+      0 8px 22px -6px rgba(0, 88, 240, 0.45);
+    transform: translateY(-1px);
+  }
+  .wz-btn-primary:hover .wz-arrow-shift,
+  .wz-btn-secondary:hover .wz-arrow-shift,
+  .wz-btn-on-dark:hover .wz-arrow-shift,
+  .wz-link-shift:hover .wz-arrow-shift {
+    transform: translateX(3px);
+  }
+  .wz-btn-secondary:hover {
+    background-color: var(--wz-surface);
+    border-color: var(--wz-navy);
+  }
+  .wz-btn-on-dark:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+  .wz-work-frame:hover .wz-work-img {
+    transform: scale(1.025);
+  }
+}
+
+.wz-arrow-shift {
+  transition: transform 180ms var(--wz-ease-snappy);
+}
+
+.wz-work-img {
+  transition: transform 360ms var(--wz-ease-out-expo);
+}
+
+/* Focus visibility (WCAG 2.2) */
+.wz-proto a:focus-visible,
+.wz-proto button:focus-visible {
+  outline: 2px solid var(--wz-blue-bright);
+  outline-offset: 2px;
+}
+
+/* Reduced Motion Guardrail (R-39) */
+@media (prefers-reduced-motion: reduce) {
+  .wz-hero-rise,
+  .wz-hero-rise-d1,
+  .wz-hero-rise-d2,
+  .wz-hero-rise-d3,
+  .wz-tab-panel-anim,
+  .wz-nav-sheet,
+  .wz-hotspot-dot {
+    animation: none !important;
+  }
+  .wz-scroll-stage,
+  .wz-clip-reveal,
+  .wz-sliding-pill,
+  .wz-accordion-body,
+  .wz-work-img,
+  .wz-arrow-shift,
+  .wz-hero-fixed-layer,
+  .wz-rising-curtain,
+  .wz-work-stack-card,
+  .wz-cta-curtain,
+  .wz-reveal-block,
+  .wz-step-rail-line {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+    border-radius: 0 !important;
+    opacity: 1 !important;
+  }
+  .wz-specular-surface::after {
+    display: none !important;
+  }
+  .wz-expand-track,
+  .wz-hero-curtain-spacer,
+  .wz-features-scroll-track,
+  .wz-work-swap-track {
+    min-height: auto !important;
+    height: auto !important;
+  }
+  .wz-expand-sticky,
+  .wz-hero-fixed-layer,
+  .wz-work-stack-card,
+  .wz-features-sticky,
+  .wz-work-swap-sticky,
+  .wz-cardswap-item {
+    position: static !important;
+    min-height: auto !important;
+    height: auto !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .wz-cardswap-deck {
+    min-height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1.5rem !important;
+  }
+  .wz-word-lit {
+    opacity: 1 !important;
+  }
+  .wz-wipe-swap,
+  .wz-screen-swap {
+    animation: none !important;
+  }
+  .wz-screen-layer {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+  .wz-scroll-stage[data-revealed="false"],
+  .wz-clip-reveal[data-revealed="false"] {
+    opacity: 1 !important;
+  }
+}
